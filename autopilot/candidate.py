@@ -11,7 +11,7 @@ is loaded so you can try the dashboard and dry runs, and every sending path refu
 import json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PATH = os.environ.get('AUTOPILOT_PROFILE') or os.path.join(ROOT, 'profile.json')
+PATH = os.path.abspath(os.environ.get('AUTOPILOT_PROFILE') or os.path.join(ROOT, 'profile.json'))
 EXAMPLE = os.path.join(ROOT, 'profile.example.json')
 
 
