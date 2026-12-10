@@ -1,0 +1,136 @@
+{
+  "_readme": "Copy this file to profile.json and replace every value with your own. Every email, DM and form answer the automation sends is built from this file and nothing else. Never write anything here you could not defend in an interview. Aarav Mehta is fictional.",
+
+  "name": {"first": "Aarav", "last": "Mehta"},
+  "email": "aarav.mehta@example.com",
+  "phone": "9876543210",
+  "phone_country": "India",
+  "city": "Pune",
+  "country": "India",
+  "home_city_key": "pune",
+  "links": {
+    "linkedin": "https://www.linkedin.com/in/aarav-mehta-example",
+    "github": "https://github.com/aarav-mehta-example",
+    "portfolio": ""
+  },
+  "headline": "Software Engineer, backend and AI",
+
+  "current_job": {
+    "line": "Right now I'm a software engineer at Northwind Labs.",
+    "employer_regex": "\\bnorthwind\\b",
+    "confidential_regex": "\\b(contoso|fabrikam)\\b"
+  },
+
+  "experience": {
+    "years_total": 2,
+    "years_split": [1, 10],
+    "fulltime_since": "2026-08",
+    "skills": [
+      ["python", 2], ["javascript|\\bjs\\b", 2], ["typescript", 2], ["node", 2], ["react(?! native)", 2],
+      ["postgres|sql\\b|mysql|database", 2], ["aws|lambda|dynamodb", 1], ["docker|container", 1], ["\\bgit\\b|github", 2],
+      ["\\brest\\b|\\bapis?\\b", 2], ["llm|genai|generative|\\bai\\b|prompt", 1], ["\\brag\\b|retrieval|vector", 1],
+      ["fastapi|flask", 1], ["full[- ]?stack|back[- ]?end|software (development|engineering)|web development", 2],
+      ["\\bhtml|\\bcss\\b|tailwind", 2], ["linux", 2]
+    ]
+  },
+
+  "education": {
+    "degree_line": "B.E. in Computer Engineering, Pune",
+    "grad_year": 2026,
+    "cgpa": "8.2",
+    "backlogs": 0,
+    "has_masters": false
+  },
+
+  "fresher": {
+    "intro": "I graduated in 2026 (B.E. in Computer Engineering, Pune) and shipped production code through internships during my degree.",
+    "extra": "I also placed in the top 10 at a national hackathon.",
+    "intern_prefix": "As an intern at"
+  },
+
+  "availability": {
+    "notice_days": 15,
+    "drivers_license": true,
+    "night_shift": false
+  },
+
+  "compensation": {
+    "currency": "INR",
+    "current": 900000,
+    "expected_min": 1000000,
+    "expected_max": 1500000,
+    "expected_default": 1200000
+  },
+
+  "work_authorization": {
+    "countries": ["India"],
+    "needs_sponsorship": false
+  },
+
+  "pitch": {
+    "experienced": "I'm a software engineer with about 2 years of production experience: at Acme Commerce I built an order-sync service with retries and a dead-letter queue, and at Beacon AI the retrieval layer for a support assistant. Based in Pune, 15-day notice.",
+    "fresher": "2026 B.E. graduate in Computer Engineering. As an intern I shipped production code: an order-sync service with retries at Acme Commerce and the retrieval layer for a support assistant at Beacon AI. Based in Pune, 15-day notice."
+  },
+
+  "llm_facts": "Real things Aarav Mehta can truthfully say he did (do not add anything not on this list):\n- Based in Pune, about 2 years of production experience, currently a software engineer at Northwind Labs.\n- At Acme Commerce: built an order-sync service with retries, a dead-letter queue and replay; Postgres + Node.\n- At Beacon AI: built the retrieval layer (hybrid keyword + vector search) and the eval set for a support assistant.",
+
+  "not_my_stack": "\\.net\\b|\\bc#|\\bc\\+\\+|\\b(java|spring|golang|rust|php|laravel|ruby|rails|ios|android|flutter|kotlin|swift|salesforce|sap|qa|tester|sdet|devops|sre|data analyst|power bi|tableau|embedded|firmware|vlsi|solidity|web3|unity|designer|ui/ux|sales|marketing|recruit|hr\\b|support|mainframe|cobol|oracle)\\b",
+
+  "domains": [
+    {
+      "key": "ai",
+      "label": "AI / LLM",
+      "match": "\\bllm|artificial intelligence|genai|gen ai|generative|\\bagents?\\b|agentic|\\brag\\b|\\bai\\b|machine learning|\\bml\\b|\\bnlp\\b|prompt|openai|langchain",
+      "facts": "At Beacon AI I built the retrieval layer for a support assistant: hybrid keyword and vector search, plus an 80-question eval set that caught two regressions before release. Right now I'm a software engineer at Northwind Labs.",
+      "short_fact": "the retrieval layer and eval set for a support assistant at Beacon AI",
+      "hook": "built rag retrieval in production",
+      "resume": "resumes/ai.pdf"
+    },
+    {
+      "key": "web",
+      "label": "Full stack / backend",
+      "match": "full[- ]?stack|back[- ]?end|front[- ]?end|react|node|python|django|fastapi|flask|next\\.?js|typescript|javascript|mern|software (engineer|developer)|\\bsde\\b|developer|engineer",
+      "facts": "At Acme Commerce I built an order-sync service with retries, a dead-letter queue and replay (Node, Postgres), and the admin screens on top of it in React.",
+      "short_fact": "an order-sync service with retries and replay at Acme Commerce",
+      "hook": "backend services in production",
+      "resume": "resumes/fullstack.pdf"
+    }
+  ],
+
+  "resumes": {
+    "default": "resumes/Resume.pdf",
+    "fresher": "resumes/Resume.pdf",
+    "founding": "resumes/Resume.pdf"
+  },
+
+  "messages": {
+    "cta": "Worth a quick 15 min chat?",
+    "signature": "Aarav Mehta\ngithub.com/aarav-mehta-example | linkedin.com/in/aarav-mehta-example",
+    "location": {
+      "remote": "I'm in {city}, remote works great",
+      "home": "I'm based in {city}, so on-site or hybrid works",
+      "other": "I'm in {city} and happy to move to {target}"
+    },
+    "dm_who_experienced": "I'm a software engineer in Pune and built {short_fact}.",
+    "dm_who_fresher": "I'm a 2026 grad in Pune and already shipped {short_fact} as an intern."
+  },
+
+  "search_locations": {
+    "remote": {"label": "Remote", "linkedin_location": "India", "regex": ""},
+    "pune": {"label": "Pune", "linkedin_location": "Pune, Maharashtra, India", "regex": "\\bpune\\b"},
+    "bengaluru": {"label": "Bengaluru", "linkedin_location": "Bengaluru, Karnataka, India", "regex": "\\bbengaluru\\b|\\bbangalore\\b"},
+    "mumbai": {"label": "Mumbai", "linkedin_location": "Mumbai, Maharashtra, India", "regex": "\\bmumbai\\b|\\bnavi mumbai\\b|\\bthane\\b"},
+    "hyderabad": {"label": "Hyderabad", "linkedin_location": "Hyderabad, Telangana, India", "regex": "\\bhyderabad\\b"},
+    "delhi_ncr": {"label": "Delhi NCR", "linkedin_location": "Delhi, India", "regex": "\\bdelhi\\b|\\bncr\\b|\\bgurgaon\\b|\\bgurugram\\b|\\bnoida\\b"},
+    "chennai": {"label": "Chennai", "linkedin_location": "Chennai, Tamil Nadu, India", "regex": "\\bchennai\\b"}
+  },
+
+  "social_search": {
+    "linkedin_posts": ["hiring founding engineer", "we are hiring AI engineer remote", "hiring full stack engineer remote email",
+                       "hiring backend engineer startup remote", "looking for founding engineer", "hiring GenAI engineer remote india",
+                       "send your resume engineer remote startup", "hiring engineer pune", "hiring software engineer dm"],
+    "x": ["(\"we're hiring\" OR \"we are hiring\" OR \"i'm hiring\") (engineer OR developer) remote -filter:replies",
+          "(\"i'm hiring\" OR \"we're hiring\" OR \"looking to hire\") (engineer OR developer OR sde) (india OR bangalore OR pune) -filter:replies"],
+    "reddit": ["hiring remote engineer", "[hiring] developer remote"]
+  }
+}

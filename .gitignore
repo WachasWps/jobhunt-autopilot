@@ -1,0 +1,19 @@
+# your data: never commit
+profile.json
+data/
+autopilot/state/
+resumes/*
+!resumes/README.md
+.autopilot-env
+*.sent.json
+
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# os / editors
+.DS_Store
+.idea/
+.vscode/

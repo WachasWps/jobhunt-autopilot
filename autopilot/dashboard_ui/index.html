@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>jobhunt-autopilot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-main: #0a0e1a;
+            --bg-card: #141824;
+            --bg-hover: #1a1f2e;
+            --bg-input: #1e2432;
+            --border: #2a3142;
+            --text-primary: #e4e6eb;
+            --text-secondary: #9ca3b4;
+            --text-muted: #6b7280;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --info: #8b5cf6;
+            --chip-bg: #1e293b;
+            --chip-selected: #2563eb;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-main);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header */
+        .header {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+        }
+
+        .header-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .health-banner {
+            background: var(--danger);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: 500;
+        }
+
+        .health-banner.warning {
+            background: var(--warning);
+        }
+
+        .health-banner.success {
+            background: var(--success);
+        }
+
+        .offline-badge {
+            display: inline-block;
+            background: var(--danger);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        /* KPI Tiles */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .kpi-tile {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .kpi-label {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 8px;
+        }
+
+        .kpi-value {
+            font-size: 32px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .kpi-subtext {
+            color: var(--text-muted);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        /* Job Cards */
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .job-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 16px;
+        }
+
+        .job-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .job-desc {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .job-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .job-badge.warning-account {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 48px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: var(--border);
+            transition: 0.3s;
+            border-radius: 26px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background: white;
+            transition: 0.3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background: var(--success);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+        .job-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            background: var(--accent);
+            color: white;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: var(--bg-input);
+            color: var(--text-primary);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+        }
+
+        .interval-picker {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .interval-option {
+            padding: 6px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .interval-option:hover {
+            background: var(--bg-hover);
+        }
+
+        .interval-option.active {
+            background: var(--accent);
+            border-color: var(--accent);
+            color: white;
+        }
+
+        .job-status {
+            padding: 12px;
+            background: var(--bg-input);
+            border-radius: 6px;
+            font-size: 13px;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 500;
+            text-transform: uppercase;
+        }
+
+        .status-pill.running {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-pill.idle {
+            background: rgba(156, 163, 180, 0.2);
+            color: var(--text-secondary);
+        }
+
+        .status-pill.off {
+            background: rgba(107, 114, 128, 0.2);
+            color: var(--text-muted);
+        }
+
+        .status-pill.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        .status-pill.ok {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .status-pill.checkpoint {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning);
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .settings-section {
+            margin-bottom: 20px;
+        }
+
+        .settings-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .settings-label {
+            font-weight: 600;
+            margin-bottom: 12px;
+            display: block;
+        }
+
+        .chip-container {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .chip {
+            padding: 6px 12px;
+            background: var(--chip-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+        }
+
+        .chip:hover {
+            background: var(--bg-hover);
+        }
+
+        .chip.selected {
+            background: var(--chip-selected);
+            border-color: var(--chip-selected);
+            color: white;
+        }
+
+        .preset-buttons {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .settings-text {
+            color: var(--text-secondary);
+            font-size: 13px;
+            padding: 12px;
+            background: var(--bg-input);
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .auto-send-warning {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid var(--danger);
+            border-radius: 6px;
+            padding: 12px;
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--danger);
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+
+        .input-group label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        input[type="number"] {
+            width: 80px;
+            padding: 8px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        input[type="number"]:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .save-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-left: 8px;
+            animation: fadeIn 0.3s;
+        }
+
+        .save-status.success {
+            background: rgba(16, 185, 129, 0.2);
+            color: var(--success);
+        }
+
+        .save-status.error {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        /* Section Headers */
+        .section-header {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        /* Review Queue */
+        .draft-filters {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .draft-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .draft-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .draft-meta {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .source-badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .source-badge.hn {
+            background: rgba(255, 102, 0, 0.2);
+            color: #ff6600;
+        }
+
+        .source-badge.linkedin {
+            background: rgba(10, 102, 194, 0.2);
+            color: #0a66c2;
+        }
+
+        .source-badge.x {
+            background: rgba(29, 155, 240, 0.2);
+            color: #1d9bf0;
+        }
+
+        .source-badge.reddit {
+            background: rgba(255, 69, 0, 0.2);
+            color: #ff4500;
+        }
+
+        .source-badge.himalayas {
+            background: rgba(52, 199, 140, 0.18);
+            color: #34c78c;
+        }
+
+        .source-badge.linkedin_jobs { background: rgba(10, 102, 194, 0.2); color: #4a9be8; }
+        .source-badge.easy_apply { background: rgba(52, 199, 140, 0.18); color: #3ddc97; }
+        .source-badge.dm { background: rgba(10, 102, 194, 0.2); color: #7fb3ee; }
+        .source-badge.wwr { background: rgba(250, 190, 60, 0.18); color: #f5b942; }
+
+        .source-badge.hackernews {
+            background: rgba(255, 102, 0, 0.2);
+            color: #ff6600;
+        }
+
+        .draft-title {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .draft-subtitle {
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+
+        .draft-body {
+            background: var(--bg-input);
+            padding: 16px;
+            border-radius: 6px;
+            margin: 12px 0;
+            white-space: pre-wrap;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .draft-excerpt {
+            margin-top: 12px;
+        }
+
+        .excerpt-toggle {
+            color: var(--accent);
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .excerpt-toggle:hover {
+            text-decoration: underline;
+        }
+
+        .excerpt-content {
+            background: var(--bg-input);
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: none;
+        }
+
+        .excerpt-content.expanded {
+            display: block;
+        }
+
+        .draft-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+        }
+
+        /* Activity Chart */
+        .chart-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+        }
+
+        .chart {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-around;
+            height: 200px;
+            padding: 20px 0;
+            gap: 4px;
+        }
+
+        .chart-bar-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+
+        .chart-bars {
+            display: flex;
+            gap: 2px;
+            height: 160px;
+            align-items: flex-end;
+        }
+
+        .chart-bar {
+            width: 8px;
+            min-height: 2px;
+            border-radius: 2px 2px 0 0;
+            transition: all 0.3s;
+        }
+
+        .chart-bar.posts {
+            background: var(--accent);
+        }
+
+        .chart-bar.drafted {
+            background: var(--info);
+        }
+
+        .chart-bar.sent {
+            background: var(--success);
+        }
+
+        .chart-label {
+            font-size: 11px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 16px;
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        /* Tables */
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 24px;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover {
+            background: var(--bg-hover);
+        }
+
+        /* Log Viewer */
+        .log-controls {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+        }
+
+        .log-filter {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        .log-filter:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+
+        .log-viewer {
+            background: var(--bg-input);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 16px;
+            font-family: 'Monaco', 'Menlo', 'Consolas', monospace;
+            font-size: 12px;
+            line-height: 1.4;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-break: break-all;
+        }
+
+        .log-line {
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 24px;
+            max-width: 500px;
+            width: 90%;
+        }
+
+        .modal-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+        }
+
+        .modal-body {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 12px;
+            }
+
+            .jobs-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .kpi-grid {
+                grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .kpi-value {
+                font-size: 24px;
+            }
+
+            .job-controls {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+
+        /* Accessibility */
+        *:focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 2px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        /* ---------- multi-page layout (Nov 11) ---------- */
+        .topbar { position: sticky; top: 0; z-index: 50; background: rgba(10,14,26,0.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+        .topbar-inner { max-width: 1400px; margin: 0 auto; padding: 12px 20px 0; }
+        .brand { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+        .brand h1 { font-size: 20px; margin: 0; }
+        .brand .header-meta { font-size: 13px; color: var(--text-secondary); display: flex; gap: 12px; flex-wrap: wrap; }
+        .tabs { display: flex; gap: 4px; margin-top: 10px; overflow-x: auto; scrollbar-width: none; }
+        .tabs::-webkit-scrollbar { display: none; }
+        .tab { background: none; border: none; color: var(--text-secondary); padding: 10px 14px; font-size: 14px; font-weight: 500; cursor: pointer;
+               border-bottom: 2px solid transparent; white-space: nowrap; border-radius: 6px 6px 0 0; }
+        .tab:hover { color: var(--text-primary); background: var(--bg-hover); }
+        .tab[aria-selected="true"] { color: var(--text-primary); border-bottom-color: var(--accent); }
+        .tab:focus-visible, .draft-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+        .badge { display: none; margin-left: 6px; min-width: 18px; padding: 1px 6px; border-radius: 999px; font-size: 11px; font-weight: 700;
+                 background: var(--accent); color: #fff; }
+        .badge.warn { background: var(--warning); color: #111; }
+        .badge.show { display: inline-block; }
+        .page[hidden], [data-subpanel][hidden] { display: none !important; }
+        .page { animation: fadein .15s ease; }
+        @keyframes fadein { from { opacity: .4; } to { opacity: 1; } }
+        .panel { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+        .panel-title { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
+        .panel-head { display: flex; justify-content: space-between; align-items: baseline; }
+        .panel-head .panel-title { margin-bottom: 12px; }
+        .link { color: var(--accent); font-size: 13px; text-decoration: none; }
+        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .two-col > .panel { margin-bottom: 16px; }
+        .kpi-grid { grid-template-columns: repeat(6, 1fr) !important; gap: 12px !important; margin-bottom: 16px !important; }
+        .kpi-tile { padding: 14px 16px !important; }
+        .kpi-tile .kpi-value { font-size: 26px !important; }
+        .kpi-tile.clickable { cursor: pointer; }
+        .kpi-tile.clickable:hover { border-color: var(--accent); }
+        .jobs-grid { margin-bottom: 12px; gap: 12px !important; }
+        main.container { padding-top: 12px; }
+        .job-card { padding: 14px 16px !important; }
+        .job-desc { margin: 4px 0 8px !important; }
+        .interval-picker { margin: 8px 0 !important; }
+        table.compact td, table.compact th { padding: 6px 8px; font-size: 13px; }
+        .attention { list-style: none; margin: 0; padding: 0; }
+        .attention li { display: flex; gap: 10px; align-items: flex-start; padding: 9px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
+        .attention li:last-child { border-bottom: none; }
+        .attention .dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; background: var(--text-muted); }
+        .attention .dot.ok { background: var(--success); } .attention .dot.warn { background: var(--warning); } .attention .dot.bad { background: var(--danger); } .attention .dot.info { background: var(--accent); }
+        .attention a { color: var(--accent); }
+        .scroll-area { overflow-y: auto; }
+        .table-scroll { max-height: calc(100vh - 330px); }
+        .table-scroll.tall { max-height: calc(100vh - 280px); }
+        .table-scroll thead th { position: sticky; top: 0; background: var(--bg-card); z-index: 1; }
+        .review-layout { display: grid; grid-template-columns: 340px 1fr; gap: 16px; height: calc(100vh - 175px); min-height: 420px; }
+        .review-layout .panel { margin-bottom: 0; }
+        .review-list-panel { display: flex; flex-direction: column; min-height: 0; }
+        .review-list-panel .draft-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+        .review-list-panel .draft-filters .btn { padding: 5px 10px; font-size: 12px; }
+        #review-list { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+        .draft-row { text-align: left; width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+                     color: var(--text-primary); cursor: pointer; font: inherit; }
+        .draft-row:hover { border-color: var(--text-muted); }
+        .draft-row.active { border-color: var(--accent); background: rgba(59,130,246,0.10); }
+        .draft-row .row-top { display: flex; gap: 6px; margin-bottom: 6px; }
+        .draft-row .row-title { font-weight: 600; font-size: 14px; }
+        .draft-row .row-sub { color: var(--text-secondary); font-size: 13px; margin-top: 2px; }
+        .draft-row .row-meta { color: var(--text-muted); font-size: 12px; margin-top: 4px; }
+        .review-detail-panel { min-height: 0; }
+        .detail-title { font-size: 18px; font-weight: 600; margin: 8px 0 4px; }
+        .detail-grid { display: grid; grid-template-columns: max-content 1fr; gap: 4px 12px; font-size: 13px; margin: 12px 0; }
+        .detail-grid dt { color: var(--text-muted); } .detail-grid dd { margin: 0; word-break: break-word; }
+        .empty { color: var(--text-secondary); padding: 24px; text-align: center; }
+        .subtabs { display: flex; gap: 8px; margin-bottom: 12px; }
+        .apps-filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+        .apps-filters input, .apps-filters select { background: var(--bg-tertiary, #1c2230); color: inherit; border: 1px solid var(--border, #2a3142); border-radius: 8px; padding: 8px 10px; font-size: 14px; }
+        .apps-filters input { flex: 1; min-width: 200px; }
+        .app-pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+        .app-pill.sent { background: rgba(148,163,184,.15); color: #a8b3c7; }
+        .app-pill.auto_reply, .app-pill.waiting { background: rgba(250,190,60,.15); color: #f5b942; }
+        .app-pill.viewed { background: rgba(80,160,255,.15); color: #6aa8ff; }
+        .app-pill.replied, .app-pill.next_step, .app-pill.interviewing, .app-pill.offer { background: rgba(52,199,140,.18); color: #3ddc97; }
+        .app-pill.rejected, .app-pill.bounced, .app-pill.closed { background: rgba(240,80,80,.14); color: #f07070; }
+        .todo-item { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--border, #2a3142); }
+        .todo-item:last-child { border-bottom: 0; }
+        .todo-item .what { font-size: 14px; }
+        .todo-item .what small { display: block; color: var(--text-muted); margin-top: 3px; }
+        #apps-body tr { cursor: pointer; }
+        #apps-body tr:hover { background: rgba(255,255,255,.03); }
+        .app-event { padding: 10px 0; border-bottom: 1px solid var(--border, #2a3142); font-size: 14px; }
+        .app-event small { color: var(--text-muted); }
+        .cnt { opacity: .75; font-size: 12px; margin-left: 4px; }
+        .settings-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+        .settings-grid .panel { margin-bottom: 0; }
+        .row-inline { display: flex; align-items: center; gap: 10px; margin: 10px 0; font-size: 14px; }
+        .hint { color: var(--text-muted); font-size: 13px; margin: 10px 0 0; }
+        .save-bar { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+        .muted-label { font-size: 14px; color: var(--text-secondary); }
+        .log-viewer.full { height: calc(100vh - 250px); max-height: none; }
+        @media (max-width: 1100px) {
+            .kpi-grid { grid-template-columns: repeat(3, 1fr) !important; }
+            .settings-grid { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 800px) {
+            .two-col { grid-template-columns: 1fr; }
+            .review-layout { grid-template-columns: 1fr; height: auto; }
+            #review-list { max-height: 38vh; }
+            .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
+            .topbar-inner { padding: 10px 12px 0; }
+            .table-scroll, .table-scroll.tall { max-height: 65vh; }
+            .panel { overflow-x: auto; }
+            .panel table { min-width: 520px; }
+            table.compact { min-width: 0; }
+        }
+    </style>
+</head>
+<body>
+    <div id="example-banner" style="display:none;background:#7a4b00;color:#fff;padding:8px 16px;font-size:14px;text-align:center">
+        Using the fictional example profile. Copy <code>profile.example.json</code> to <code>profile.json</code> and fill it in. Nothing can be sent until you do.
+    </div>
+    <header class="topbar">
+        <div class="topbar-inner">
+            <div class="brand">
+                <h1>Job Hunt</h1>
+                <div class="header-meta">
+                    <span id="last-updated">Last updated: --</span>
+                    <span id="health-status"></span>
+                    <span id="offline-indicator"></span>
+                </div>
+            </div>
+            <nav class="tabs" role="tablist" aria-label="Pages">
+                <button class="tab" role="tab" data-page="overview">Overview</button>
+                <button class="tab" role="tab" data-page="review">Review <span class="badge" id="badge-review"></span></button>
+                <button class="tab" role="tab" data-page="activity">Activity <span class="badge warn" id="badge-activity"></span></button>
+                <button class="tab" role="tab" data-page="apps">Applications <span class="badge warn" id="badge-apps"></span></button>
+                <button class="tab" role="tab" data-page="sent">Sent &amp; Leads</button>
+                <button class="tab" role="tab" data-page="settings">Settings</button>
+                <button class="tab" role="tab" data-page="logs">Logs</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <div id="health-banner"></div>
+
+        <!-- OVERVIEW -->
+        <section class="page" data-page="overview" aria-label="Overview">
+            <div class="kpi-grid">
+                <div class="kpi-tile"><div class="kpi-label">New posts today</div><div class="kpi-value" id="kpi-posts">0</div></div>
+                <div class="kpi-tile"><div class="kpi-label">Candidates today</div><div class="kpi-value" id="kpi-candidates">0</div></div>
+                <div class="kpi-tile"><div class="kpi-label">Drafted today</div><div class="kpi-value" id="kpi-drafted">0</div></div>
+                <div class="kpi-tile"><div class="kpi-label">Applied today (email + Easy Apply)</div><div class="kpi-value" id="kpi-sent">0</div></div>
+                <div class="kpi-tile clickable" onclick="showPage('review')"><div class="kpi-label">Waiting for review</div><div class="kpi-value" id="kpi-pending">0</div></div>
+                <div class="kpi-tile clickable" onclick="showPage('sent')"><div class="kpi-label">Cold emails, all time</div><div class="kpi-value" id="kpi-total">0</div></div>
+            </div>
+            <div class="jobs-grid" id="jobs-container"></div>
+            <div class="two-col">
+                <div class="panel">
+                    <h2 class="panel-title">Needs your attention</h2>
+                    <ul class="attention" id="attention-list"></ul>
+                </div>
+                <div class="panel">
+                    <div class="panel-head"><h2 class="panel-title">Latest runs</h2><a href="#activity" class="link">All runs</a></div>
+                    <table class="compact"><thead><tr><th>When</th><th>Source</th><th>Status</th><th>Posts</th><th>Drafted</th></tr></thead>
+                        <tbody id="overview-runs-body"></tbody></table>
+                </div>
+            </div>
+        </section>
+
+        <!-- REVIEW -->
+        <section class="page" data-page="review" aria-label="Review drafts" hidden>
+            <div class="review-layout">
+                <div class="panel review-list-panel">
+                    <div class="draft-filters">
+                        <button class="btn btn-secondary active" data-filter="pending" onclick="setDraftFilter('pending')">Waiting <span class="cnt"></span></button>
+                        <button class="btn btn-secondary" data-filter="held" onclick="setDraftFilter('held')">Held <span class="cnt"></span></button>
+                        <button class="btn btn-secondary" data-filter="sent" onclick="setDraftFilter('sent')">Sent <span class="cnt"></span></button>
+                        <button class="btn btn-secondary" data-filter="rejected" onclick="setDraftFilter('rejected')">Rejected <span class="cnt"></span></button>
+                        <button class="btn btn-secondary" data-filter="all" onclick="setDraftFilter('all')">All <span class="cnt"></span></button>
+                    </div>
+                    <div class="scroll-area" id="review-list"></div>
+                </div>
+                <div class="panel review-detail-panel scroll-area" id="review-detail"></div>
+            </div>
+        </section>
+
+        <!-- ACTIVITY -->
+        <section class="page" data-page="activity" aria-label="Activity" hidden>
+            <div class="subtabs">
+                <button class="btn btn-secondary active" data-group="activity" data-sub="summary" onclick="setSubTab('summary', 'activity')">Summary</button>
+                <button class="btn btn-secondary" data-group="activity" data-sub="runs" onclick="setSubTab('runs', 'activity')">All runs</button>
+            </div>
+            <div data-group="activity" data-subpanel="summary">
+            <div class="two-col">
+                <div class="panel">
+                    <h2 class="panel-title">Last 7 days</h2>
+                    <div class="chart" id="activity-chart"></div>
+                    <div class="chart-legend">
+                        <div class="legend-item"><div class="legend-color" style="background: var(--accent);"></div><span>Posts read</span></div>
+                        <div class="legend-item"><div class="legend-color" style="background: var(--info);"></div><span>Drafted</span></div>
+                        <div class="legend-item"><div class="legend-color" style="background: var(--success);"></div><span>Sent</span></div>
+                    </div>
+                </div>
+                <div class="panel">
+                    <h2 class="panel-title">Why posts were skipped (7 days)</h2>
+                    <table class="compact"><thead><tr><th>Reason</th><th>Count</th></tr></thead><tbody id="filter-stats-body"></tbody></table>
+                </div>
+            </div>
+            <div class="panel">
+                <h2 class="panel-title">By source (all time)</h2>
+                <table class="compact"><thead><tr><th>Source</th><th>Runs</th><th>Posts</th><th>Candidates</th><th>Drafted</th><th>Last status</th></tr></thead>
+                    <tbody id="source-stats-body"></tbody></table>
+            </div>
+            </div>
+            <div class="panel" data-group="activity" data-subpanel="runs" hidden>
+                <div class="scroll-area table-scroll tall">
+                    <table><thead><tr><th>Time</th><th>Source</th><th>Status</th><th>Posts</th><th>Candidates</th><th>Drafted</th><th>Auto-sent</th><th>Took</th></tr></thead>
+                        <tbody id="runs-body"></tbody></table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SENT & LEADS -->
+        <section class="page" data-page="apps" aria-label="Applications" hidden>
+            <div class="kpi-grid" id="apps-kpis"></div>
+            <div class="panel">
+                <div class="panel-head">
+                    <h2 class="panel-title">To do</h2>
+                    <div class="row-inline" style="gap:10px"><span class="hint" id="apps-updated" style="margin:0"></span>
+                        <button class="btn btn-secondary" id="apps-sync-btn" onclick="syncApps()">Check Gmail now</button></div>
+                </div>
+                <div id="apps-todo"></div>
+            </div>
+            <div class="panel">
+                <div class="apps-filters">
+                    <input type="search" id="apps-search" placeholder="Search company, role or note" oninput="renderApps()">
+                    <select id="apps-channel" onchange="renderApps()">
+                        <option value="">All channels</option><option value="email">Cold email</option><option value="easy_apply">LinkedIn Easy Apply</option>
+                        <option value="dm">LinkedIn DM</option><option value="portal">Portal / form</option>
+                    </select>
+                    <select id="apps-status" onchange="renderApps()"><option value="">All statuses</option></select>
+                    <span class="hint" id="apps-count" style="margin:0"></span>
+                </div>
+                <div class="scroll-area table-scroll tall">
+                    <table><thead><tr><th>Date</th><th>Company</th><th>Role</th><th>Channel</th><th>Status</th><th>Last update</th></tr></thead>
+                        <tbody id="apps-body"></tbody></table>
+                </div>
+            </div>
+            <div class="panel" id="apps-detail" hidden></div>
+        </section>
+
+        <section class="page" data-page="sent" aria-label="Sent emails and leads" hidden>
+            <div class="subtabs">
+                <button class="btn btn-secondary active" data-group="sent" data-sub="sent" onclick="setSubTab('sent', 'sent')">Sent emails <span class="cnt" id="cnt-sent"></span></button>
+                <button class="btn btn-secondary" data-group="sent" data-sub="leads" onclick="setSubTab('leads', 'sent')">Leads to message yourself <span class="cnt" id="cnt-leads"></span></button>
+            </div>
+            <div class="panel" data-group="sent" data-subpanel="sent">
+                <div class="scroll-area table-scroll tall">
+                    <table><thead><tr><th>Date</th><th>Company</th><th>Role</th><th>Location</th><th>To</th><th>Status</th></tr></thead>
+                        <tbody id="sent-body"></tbody></table>
+                </div>
+            </div>
+            <div class="panel" data-group="sent" data-subpanel="leads" hidden>
+                <p class="hint">Posts that passed every check but had no email address. Message these people on LinkedIn, X or Reddit yourself.</p>
+                <div class="scroll-area table-scroll tall">
+                    <table><thead><tr><th>Source</th><th>Author</th><th>Post</th><th>Link</th></tr></thead>
+                        <tbody id="leads-body"></tbody></table>
+                </div>
+            </div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page" data-page="settings" aria-label="Settings" hidden>
+            <div class="settings-grid">
+                <div class="panel settings-section">
+                    <h2 class="panel-title">Where to look</h2>
+                    <div class="chip-container" id="location-chips"></div>
+                    <div class="row-inline">
+                        <label class="toggle-switch"><input type="checkbox" id="any-location-toggle"><span class="toggle-slider"></span></label>
+                        <span>Any location</span>
+                    </div>
+                    <div class="preset-buttons">
+                        <button class="btn btn-secondary" onclick="applyLocationPreset('remote')">Remote only</button>
+                        <button class="btn btn-secondary" id="preset-home" onclick="applyLocationPreset('remote-home')">Remote + my city</button>
+                        <button class="btn btn-secondary" onclick="applyLocationPreset('any')">Any location</button>
+                    </div>
+                    <div class="settings-text" id="settings-text"></div>
+                </div>
+                <div class="panel settings-section">
+                    <h2 class="panel-title">Auto-send</h2>
+                    <div class="row-inline">
+                        <label class="toggle-switch"><input type="checkbox" id="auto-send-toggle"><span class="toggle-slider"></span></label>
+                        <span>Email drafts that pass every check, without a click</span>
+                    </div>
+                    <div id="auto-send-warning" class="auto-send-warning" style="display:none">
+                        Auto-send is ON. Sent today: <strong id="auto-sent-count">0</strong> of <strong id="daily-cap">8</strong>.
+                    </div>
+                    <div class="input-group">
+                        <label for="daily-cap-input">Most automatic emails per day (0 to 80)</label>
+                        <input type="number" id="daily-cap-input" min="0" max="80" value="8">
+                    </div>
+                    <p class="hint">The Send button on the Review page always works, even with auto-send off.</p>
+                </div>
+                <div class="panel settings-section">
+                    <h2 class="panel-title">Apply as</h2>
+                    <div class="chip-container" id="applyas-chips"></div>
+                    <p class="hint"><strong>Fresher:</strong> only entry-level / fresher / new-grad jobs. Emails lead with your fresher intro and attach the fresher resume; forms get your full-time months since graduating. <strong>Experienced:</strong> your total years from profile.json. <strong>Both:</strong> each job by its own level.</p>
+                    <h2 class="panel-title" style="margin-top:18px">Roles</h2>
+                    <div class="chip-container" id="role-chips"></div>
+                    <div class="preset-buttons">
+                        <button class="btn btn-secondary" onclick="setAllRoles(true)">All roles</button>
+                        <button class="btn btn-secondary" onclick="setAllRoles(false)">Clear</button>
+                    </div>
+                </div>
+                <div class="panel settings-section">
+                    <h2 class="panel-title">LinkedIn Easy Apply</h2>
+                    <div class="row-inline">
+                        <label class="toggle-switch"><input type="checkbox" id="easy-apply-toggle"><span class="toggle-slider"></span></label>
+                        <span>Apply automatically in your Chrome (after each LinkedIn run)</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="ea-cap-input">Most Easy Apply applications per day (0 to 100)</label>
+                        <input type="number" id="ea-cap-input" min="0" max="100" value="50">
+                    </div>
+                    <div class="row-inline" style="margin-top:14px">
+                        <label class="toggle-switch"><input type="checkbox" id="dm-toggle"><span class="toggle-slider"></span></label>
+                        <span>DM the poster on LinkedIn when a hiring post has no email (connection request + short note)</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="dm-cap-input">Most LinkedIn invitations per day, and most follow-ups per day (0 to 25)</label>
+                        <input type="number" id="dm-cap-input" min="0" max="25" value="10">
+                    </div>
+                    <div class="row-inline" style="margin-top:14px">
+                        <label class="toggle-switch"><input type="checkbox" id="dm-followup-toggle"><span class="toggle-slider"></span></label>
+                        <span>When someone accepts, send them one follow-up message on LinkedIn (9:00 to 21:00)</span>
+                    </div>
+                    <div class="row-inline" style="margin-top:14px">
+                        <label class="toggle-switch"><input type="checkbox" id="dm-x-toggle"><span class="toggle-slider"></span></label>
+                        <span>DM the poster on X when a hiring post has no email and their DMs are open (9:00 to 21:00)</span>
+                    </div>
+                    <div class="input-group">
+                        <label for="dm-x-cap-input">Most X DMs per day (0 to 15)</label>
+                        <input type="number" id="dm-x-cap-input" min="0" max="15" value="5">
+                    </div>
+                    <p class="hint">Follow-ups and X DMs run only while the LinkedIn DM switch above is on.</p>
+                    <p class="hint">Applied today: <strong id="ea-today">0</strong>. LinkedIn also has its own daily limit (it stopped at 35 on Nov 17); the bot stops there and continues the next day. Questions it can't answer from your profile are never guessed.</p>
+                </div>
+                <div class="panel settings-section">
+                    <h2 class="panel-title">Sources</h2>
+                    <div class="chip-container">
+                        <div class="chip" data-source="hn" onclick="toggleSource('hn')"><span>Hacker News</span></div>
+                        <div class="chip" data-source="linkedin_jobs" onclick="toggleSource('linkedin_jobs')"><span>LinkedIn Jobs</span></div>
+                        <div class="chip" data-source="linkedin_feed" onclick="toggleSource('linkedin_feed')"><span>LinkedIn home feed</span></div>
+                        <div class="chip" data-source="x_home" onclick="toggleSource('x_home')"><span>X home feed</span></div>
+                        <div class="chip" data-source="himalayas" onclick="toggleSource('himalayas')"><span>Himalayas</span></div>
+                        <div class="chip" data-source="wwr" onclick="toggleSource('wwr')"><span>We Work Remotely</span></div>
+                        <div class="chip" data-source="linkedin" onclick="toggleSource('linkedin')"><span>LinkedIn</span></div>
+                        <div class="chip" data-source="x" onclick="toggleSource('x')"><span>X</span></div>
+                        <div class="chip" data-source="reddit" onclick="toggleSource('reddit')"><span>Reddit</span></div>
+                    </div>
+                    <p class="hint">Turning a job on or off, and how often it runs, is on the Overview page.</p>
+                </div>
+            </div>
+            <div class="save-bar">
+                <button class="btn" onclick="saveSettings()">Save settings</button>
+                <span id="save-status"></span>
+            </div>
+        </section>
+
+        <!-- LOGS -->
+        <section class="page" data-page="logs" aria-label="Logs" hidden>
+            <div class="panel">
+                <div class="log-controls">
+                    <input type="text" class="log-filter" id="log-filter" placeholder="Filter, e.g. error, linkedin, drafted">
+                    <label class="toggle-switch"><input type="checkbox" id="log-autoscroll" checked><span class="toggle-slider"></span></label>
+                    <span class="muted-label">Follow new lines</span>
+                    <button class="btn btn-secondary" onclick="loadMoreLogs()">Load more</button>
+                </div>
+                <div class="log-viewer full" id="log-viewer"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modals -->
+    <div class="modal" id="confirm-modal">
+        <div class="modal-content">
+            <div class="modal-header" id="modal-title">Confirm</div>
+            <div class="modal-body" id="modal-body"></div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                <button class="btn" id="modal-confirm" onclick="confirmModalAction()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let state = {
+            data: null,
+            draftFilter: 'pending',
+            logLines: 150,
+            pendingAction: null,
+            isOnline: true,
+            lastUpdateTime: null,
+            settingsDirty: false,   // unsaved settings edits: polling must not overwrite them
+            lintResults: {},        // draft id -> lint output, kept across re-renders
+            openExcerpts: new Set(),
+            busy: new Set(),        // ids/jobs with a request in flight
+            sig: {}                 // last rendered signature per section
+        };
+
+        // Utility: Escape HTML
+        function escapeHtml(text) {
+            return String(text == null ? '' : text).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+        }
+        function draftById(id) { return (state.data && state.data.drafts || []).find(d => d.id === id); }
+
+        // Utility: Format time ago
+        function timeAgo(timestamp) {
+            if (!timestamp) return 'never';
+            const now = new Date();
+            const then = timestamp instanceof Date ? timestamp : new Date(String(timestamp).replace(' ', 'T'));
+            const diffMs = now - then;
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMins / 60);
+            const diffDays = Math.floor(diffHours / 24);
+
+            if (diffMins < 1) return 'just now';
+            if (diffMins < 60) return `${diffMins}m ago`;
+            if (diffHours < 24) return `${diffHours}h ago`;
+            return `${diffDays}d ago`;
+        }
+
+        // API: Fetch status
+        async function fetchStatus() {
+            try {
+                const response = await fetch('/api/status');
+                if (!response.ok) throw new Error('Failed to fetch');
+                state.data = await response.json();
+                state.isOnline = true;
+                state.lastUpdateTime = new Date();
+                renderAll();
+            } catch (error) {
+                console.error('Failed to fetch status:', error);
+                state.isOnline = false;
+                updateOnlineStatus();
+            }
+        }
+
+        // Update online status
+        function updateOnlineStatus() {
+            const indicator = document.getElementById('offline-indicator');
+            if (!state.isOnline) {
+                indicator.innerHTML = '<span class="offline-badge">Offline</span>';
+            } else {
+                indicator.innerHTML = '';
+            }
+        }
+
+        // Render all
+        function renderAll() {
+            if (!state.data) return;
+            const pr = state.data.profile || {};
+            document.getElementById('example-banner').style.display = pr.is_example ? 'block' : 'none';
+            const ph = document.getElementById('preset-home');
+            if (ph && pr.city) ph.textContent = 'Remote + ' + pr.city;
+            updateHeader();
+            updateKPIs();
+            updateBadges();
+            updateJobs();
+            updateAttention();
+            updateOverviewRuns();
+            updateSettings();
+            updateDrafts();
+            updateActivityChart();
+            updateSourceStats();
+            updateFilterStats();
+            updateRuns();
+            updateSent();
+            updateLeads();
+            updateSubCounts();
+            updateLog();
+        }
+
+        // Update header
+        function updateHeader() {
+            const d = state.data;
+            document.getElementById('last-updated').textContent = `Last updated: ${timeAgo(state.lastUpdateTime)}`;
+
+            const jobsRunning = Object.values(d.jobs).filter(j => j.running).length;
+            const jobsEnabled = Object.values(d.jobs).filter(j => j.enabled).length;
+            const autoSend = d.settings.auto_send ? 'on' : 'off';
+
+            let health = `${jobsRunning} job${jobsRunning !== 1 ? 's' : ''} running, ${jobsEnabled} enabled, auto-send ${autoSend}`;
+            document.getElementById('health-status').textContent = health;
+
+            // Health banner
+            const banner = document.getElementById('health-banner');
+            const per = d.stats.per_source || {};
+            const blocked = Object.entries(per).filter(([k, v]) => v.last_status === 'checkpoint').map(([k]) => k);
+            const broken = Object.entries(per).filter(([k, v]) => v.last_status === 'error').map(([k]) => k);
+            const names = {hn: 'Hacker News', linkedin_jobs: 'LinkedIn Jobs', easy_apply: 'Easy Apply', dm: 'LinkedIn DMs', linkedin_feed: 'LinkedIn feed', x_home: 'X feed', himalayas: 'Himalayas', wwr: 'We Work Remotely', linkedin: 'LinkedIn', x: 'X', reddit: 'Reddit'};
+            if (blocked.length) {
+                banner.className = 'health-banner';
+                banner.innerHTML = `${escapeHtml(blocked.map(k => names[k] || k).join(', '))} showed a captcha or login page on the last run, so that source stopped itself. Open it in Chrome and check the account. <a href="#logs">See log</a>`;
+                banner.style.display = 'block';
+            } else if (broken.length) {
+                banner.className = 'health-banner warning';
+                banner.innerHTML = `The last ${escapeHtml(broken.map(k => names[k] || k).join(', '))} run failed. <a href="#logs">See log</a>`;
+                banner.style.display = 'block';
+            } else {
+                banner.style.display = 'none';
+            }
+
+            updateOnlineStatus();
+        }
+
+        // Update KPIs
+        function updateKPIs() {
+            const s = state.data.stats;
+            document.getElementById('kpi-posts').textContent = s.today.posts;
+            document.getElementById('kpi-candidates').textContent = s.today.candidates;
+            document.getElementById('kpi-drafted').textContent = s.today.drafted;
+            document.getElementById('kpi-sent').textContent = s.today.sent + (s.easy_apply_today || 0);
+            document.getElementById('kpi-pending').textContent = s.drafts.pending;
+            document.getElementById('kpi-total').textContent = s.cold_emails_all_time;
+        }
+
+        // Update jobs
+        function updateJobs() {
+            const container = document.getElementById('jobs-container');
+            const jobs = state.data.jobs;
+            const sig = JSON.stringify(jobs) + [...state.busy].join(',');
+            if (sig === state.sig.jobs) return;
+            state.sig.jobs = sig;
+
+            let html = '';
+            for (const [key, job] of Object.entries(jobs)) {
+                const statusClass = job.running ? 'running' : job.enabled ? 'idle' : 'off';
+                const statusText = job.running ? 'Running now' : job.enabled ? 'Idle' : 'Off';
+                const lastRun = job.last_run;
+                const isLocal = key === 'local';
+
+                const intervals = [
+                    { label: '15 min', seconds: 900 },
+                    { label: '30 min', seconds: 1800 },
+                    { label: '1 h', seconds: 3600 },
+                    { label: '2 h', seconds: 7200 },
+                    { label: '4 h', seconds: 14400 },
+                    { label: '8 h', seconds: 28800 },
+                    { label: '24 h', seconds: 86400 }
+                ].filter(i => i.seconds >= job.min_interval && i.seconds <= job.max_interval);
+
+                let intervalHtml = intervals.map(i =>
+                    `<span class="interval-option ${i.seconds === job.interval_seconds ? 'active' : ''}"
+                     onclick="setJobInterval('${key}', ${i.seconds})" data-seconds="${i.seconds}">${escapeHtml(i.label)}</span>`
+                ).join('');
+
+                let lastRunHtml = '';
+                if (lastRun) {
+                    const statusPill = `<span class="status-pill ${escapeHtml(lastRun.status)}">${escapeHtml(lastRun.status)}</span>`;
+                    lastRunHtml = `
+                        <div><strong>Last run:</strong> ${escapeHtml(timeAgo(lastRun.at))}</div>
+                        <div>${statusPill} ${escapeHtml(String(lastRun.posts))} posts, ${escapeHtml(String(lastRun.candidates))} candidates, ${escapeHtml(String(lastRun.drafted))} drafted</div>
+                        ${lastRun.error ? `<div style="color: var(--danger); margin-top: 4px;">${escapeHtml(lastRun.error)}</div>` : ''}
+                    `;
+                }
+
+                const nextRun = job.next_run ? `Next run: ${escapeHtml(job.next_run)}` : '';
+
+                html += `
+                    <div class="job-card">
+                        <div class="job-header">
+                            <div>
+                                <div class="job-title">${escapeHtml(job.name)}</div>
+                                ${!isLocal ? '<span class="job-badge warning-account">uses your real accounts</span>' : ''}
+                            </div>
+                            <label class="toggle-switch">
+                                <input type="checkbox" ${job.enabled ? 'checked' : ''}
+                                       onchange="toggleJob('${key}', this.checked)" data-job="${key}">
+                                <span class="toggle-slider"></span>
+                            </label>
+                        </div>
+                        <div class="job-desc">${escapeHtml(job.desc)}</div>
+                        <div class="job-controls">
+                            <button class="btn" onclick="runJobNow('${key}')" ${job.running ? 'disabled' : ''}>
+                                Run Now
+                            </button>
+                        </div>
+                        <div class="interval-picker">${intervalHtml}</div>
+                        <div class="job-status">
+                            <div><span class="status-pill ${statusClass}">${statusText}</span> ${nextRun}</div>
+                            ${lastRunHtml}
+                        </div>
+                    </div>
+                `;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // Update settings
+        function updateSettings() {
+            const s = state.data.settings;
+            document.getElementById('auto-sent-count').textContent = state.data.stats.auto_sent_today;
+            if (state.settingsDirty) return;
+
+            // Location chips
+            const chipContainer = document.getElementById('location-chips');
+            chipContainer.innerHTML = state.data.location_options.map(loc =>
+                `<div class="chip ${s.locations.includes(loc.key) ? 'selected' : ''}"
+                      data-location="${escapeHtml(loc.key)}" onclick="toggleLocation('${loc.key}')">
+                    ${escapeHtml(loc.label)}
+                </div>`
+            ).join('');
+
+            document.getElementById('any-location-toggle').checked = s.any_location;
+            document.getElementById('settings-text').textContent = state.data.settings_text;
+
+            // Apply as (single choice) + roles (multi)
+            document.getElementById('applyas-chips').innerHTML = (state.data.apply_as_options || []).map(o =>
+                `<div class="chip ${s.apply_as === o.key ? 'selected' : ''}" data-applyas="${escapeHtml(o.key)}" onclick="pickApplyAs('${o.key}')">${escapeHtml(o.label)}</div>`).join('');
+            document.getElementById('role-chips').innerHTML = (state.data.role_options || []).map(o =>
+                `<div class="chip ${(s.roles || []).includes(o.key) ? 'selected' : ''}" data-role="${escapeHtml(o.key)}" onclick="toggleRole('${o.key}')">${escapeHtml(o.label)}</div>`).join('');
+            document.getElementById('easy-apply-toggle').checked = !!s.easy_apply;
+            document.getElementById('ea-cap-input').value = s.easy_apply_daily_cap;
+            document.getElementById('dm-toggle').checked = !!s.dm_enabled;
+            document.getElementById('dm-cap-input').value = s.dm_daily_cap;
+            document.getElementById('dm-followup-toggle').checked = !!s.dm_followup;
+            document.getElementById('dm-x-toggle').checked = !!s.dm_x_enabled;
+            document.getElementById('dm-x-cap-input').value = s.dm_x_daily_cap;
+            document.getElementById('ea-today').textContent = state.data.stats.easy_apply_today || 0;
+
+            // Auto-send
+            const autoSendToggle = document.getElementById('auto-send-toggle');
+            autoSendToggle.checked = s.auto_send;
+            document.getElementById('auto-send-warning').style.display = s.auto_send ? 'block' : 'none';
+            document.getElementById('auto-sent-count').textContent = state.data.stats.auto_sent_today;
+            document.getElementById('daily-cap').textContent = s.daily_send_cap;
+            document.getElementById('daily-cap-input').value = s.daily_send_cap;
+
+            // Sources
+            for (const [source, enabled] of Object.entries(s.sources)) {
+                const chip = document.querySelector(`.chip[data-source="${source}"]`);
+                if (chip) {
+                    chip.classList.toggle('selected', enabled);
+                }
+            }
+        }
+
+        // ---------- review: list + detail ----------
+        function updateDrafts() {
+            const listEl = document.getElementById('review-list');
+            const detailEl = document.getElementById('review-detail');
+            const all = state.data.drafts || [];
+            const filter = state.draftFilter;
+            const drafts = filter === 'all' ? all : all.filter(d => d.status === filter);
+            const counts = {};
+            all.forEach(d => counts[d.status] = (counts[d.status] || 0) + 1);
+            document.querySelectorAll('.draft-filters .btn').forEach(b => {
+                const f = b.dataset.filter, n = f === 'all' ? all.length : (counts[f] || 0);
+                const c = b.querySelector('.cnt'); if (c) c.textContent = n ? `(${n})` : '';
+            });
+            if (!drafts.find(d => d.id === state.selectedDraft)) state.selectedDraft = drafts.length ? drafts[0].id : null;
+            const sig = filter + state.selectedDraft + JSON.stringify(drafts.map(d => [d.id, d.status, d.status_reason]))
+                + JSON.stringify(state.lintResults) + [...state.openExcerpts].join(',') + [...state.busy].join(',');
+            if (sig === state.sig.drafts) return;
+            state.sig.drafts = sig;
+            const label = {pending: 'waiting', held: 'held', sent: 'sent', rejected: 'rejected', failed: 'failed', skipped: 'skipped'};
+            listEl.innerHTML = drafts.length ? drafts.map(d => `
+                <button class="draft-row ${d.id === state.selectedDraft ? 'active' : ''}" data-id="${escapeHtml(d.id)}" onclick="selectDraft(this.dataset.id)">
+                    <div class="row-top"><span class="source-badge ${escapeHtml((d.source || '').toLowerCase())}">${escapeHtml(d.source)}</span>
+                        <span class="status-pill ${escapeHtml(d.status)}">${escapeHtml(label[d.status] || d.status)}</span>${d.auto ? '<span class="status-pill">auto</span>' : ''}</div>
+                    <div class="row-title">${escapeHtml(draftName(d)[0])}</div>
+                    <div class="row-sub">${escapeHtml(draftName(d)[1])}</div>
+                    <div class="row-meta">${escapeHtml(d.location || '')} . ${escapeHtml(timeAgo(d.created))}</div>
+                </button>`).join('')
+                : `<p class="empty">${filter === 'pending' ? 'Nothing waiting. New drafts show up here after a run.' : 'Nothing here.'}</p>`;
+            const d = drafts.find(x => x.id === state.selectedDraft);
+            detailEl.innerHTML = d ? draftDetail(d) : '<p class="empty">Pick a draft on the left to read it.</p>';
+        }
+
+        function draftName(d) {
+            const c = d.company && d.company !== '?' ? d.company : (d.to || '').split('@')[1] || 'Unknown company';
+            const r = d.role && d.role !== '?' ? d.role : 'role not stated';
+            return [c, r];
+        }
+        function draftDetail(d) {
+            const open = state.openExcerpts.has(d.id), busy = state.busy.has(d.id);
+            const canSend = (d.status === 'pending' || d.status === 'held') && !busy;
+            const canReject = d.status !== 'sent' && d.status !== 'rejected' && !busy;
+            return `
+                <div class="draft-meta"><span class="source-badge ${escapeHtml((d.source || '').toLowerCase())}">${escapeHtml(d.source)}</span>
+                    <span class="status-pill ${escapeHtml(d.status)}">${escapeHtml(d.status)}</span></div>
+                <div class="detail-title">${escapeHtml(draftName(d)[0])}: ${escapeHtml(draftName(d)[1])}</div>
+                <dl class="detail-grid">
+                    <dt>To</dt><dd>${escapeHtml(d.to)}${d.email_in_post ? ' <span class="hint">(found in the post)</span>' : (d.email_found_on ? ` <span class="hint">(published on <a href="${escapeHtml(d.email_found_on)}" target="_blank" rel="noopener">${escapeHtml(d.email_found_on.replace(/^https?:\/\/(www\.)?/, '').slice(0, 50))}</a>)</span>` : '')}</dd>
+                    <dt>Location</dt><dd>${escapeHtml(d.location || '')}</dd>
+                    <dt>Posted</dt><dd>${escapeHtml(d.post_date || 'unknown')}</dd>
+                    <dt>Drafted</dt><dd>${escapeHtml(d.created)}</dd>
+                    ${d.status_reason ? `<dt>Note</dt><dd>${escapeHtml(d.status_reason)}</dd>` : ''}
+                    ${d.source_url ? `<dt>Source</dt><dd><a class="link" href="${escapeHtml(d.source_url)}" target="_blank" rel="noopener">Open the original post</a></dd>` : ''}
+                </dl>
+                <div style="font-weight:600;margin-top:8px">Subject: ${escapeHtml(d.subject)}</div>
+                <div class="draft-body">${escapeHtml(d.body)}</div>
+                ${d.post_excerpt ? `<div class="draft-excerpt">
+                    <span class="excerpt-toggle" role="button" tabindex="0" onclick="toggleExcerpt(this, '${escapeHtml(d.id)}')">${open ? 'Hide the original post' : 'Show the original post'}</span>
+                    <div class="excerpt-content ${open ? 'expanded' : ''}">${escapeHtml(d.post_excerpt)}</div></div>` : ''}
+                ${state.lintResults[d.id] ? `<pre class="lint-output" style="white-space:pre-wrap;margin-top:10px;padding:10px;border-radius:8px;background:rgba(255,255,255,0.04);font-size:12px;">${escapeHtml(state.lintResults[d.id])}</pre>` : ''}
+                <div class="draft-actions">
+                    <button class="btn btn-secondary" data-id="${escapeHtml(d.id)}" onclick="checkDraft(this.dataset.id)" ${busy ? 'disabled' : ''}>${busy ? 'Working...' : 'Check'}</button>
+                    <button class="btn btn-success" data-id="${escapeHtml(d.id)}" onclick="sendDraft(this.dataset.id)" ${canSend ? '' : 'disabled'}>Send</button>
+                    <button class="btn btn-danger" data-id="${escapeHtml(d.id)}" onclick="rejectDraft(this.dataset.id)" ${canReject ? '' : 'disabled'}>Reject</button>
+                </div>`;
+        }
+
+        function selectDraft(id) { state.selectedDraft = id; updateDrafts(); }
+
+        // ---------- overview extras ----------
+        function updateBadges() {
+            const d = state.data, br = document.getElementById('badge-review'), ba = document.getElementById('badge-activity');
+            const n = d.stats.drafts.pending;
+            br.textContent = n; br.classList.toggle('show', n > 0);
+            const bad = Object.values(d.stats.per_source || {}).filter(v => v.last_status === 'error' || v.last_status === 'checkpoint').length;
+            ba.textContent = '!'; ba.classList.toggle('show', bad > 0);
+        }
+
+        function updateAttention() {
+            const d = state.data, items = [];
+            const pending = d.stats.drafts.pending, held = d.stats.drafts.held;
+            if (pending) items.push(['info', `${pending} draft${pending > 1 ? 's' : ''} waiting for you. <a href="#review">Review now</a>`]);
+            if (held) items.push(['warn', `${held} draft${held > 1 ? 's' : ''} held back by a check. <a href="#review" onclick="setDraftFilter('held')">See why</a>`]);
+            const names = {hn: 'Hacker News', linkedin_jobs: 'LinkedIn Jobs', easy_apply: 'Easy Apply', dm: 'LinkedIn DMs', linkedin_feed: 'LinkedIn feed', x_home: 'X feed', himalayas: 'Himalayas', wwr: 'We Work Remotely', linkedin: 'LinkedIn', x: 'X', reddit: 'Reddit'};
+            for (const [k, v] of Object.entries(d.stats.per_source || {})) {
+                if (v.last_status === 'checkpoint') items.push(['bad', `${names[k]} stopped on a captcha or login page. Check that account in Chrome.`]);
+                if (v.last_status === 'error') items.push(['bad', `Last ${names[k]} run failed: ${escapeHtml((v.last_error || '').slice(0, 140))}`]);
+            }
+            const off = Object.values(d.jobs).filter(j => !j.enabled).map(j => j.name);
+            if (off.length) items.push(['warn', `${escapeHtml(off.join(' and '))} ${off.length > 1 ? 'are' : 'is'} turned off.`]);
+            items.push([d.settings.auto_send ? 'warn' : 'ok', d.settings.auto_send
+                ? `Auto-send is ON (${d.stats.auto_sent_today} of ${d.settings.daily_send_cap} sent today). <a href="#settings">Change</a>`
+                : `Auto-send is off. Drafts wait for your click. <a href="#settings">Change</a>`]);
+            items.push(['ok', `Looking for: ${escapeHtml(d.settings_text)}. <a href="#settings">Change</a>`]);
+            const html = items.map(([c, t]) => `<li><span class="dot ${c}"></span><span>${t}</span></li>`).join('');
+            const el = document.getElementById('attention-list');
+            if (el.innerHTML !== html) el.innerHTML = html;
+        }
+
+        function updateOverviewRuns() {
+            const names = {hn: 'Hacker News', linkedin_jobs: 'LinkedIn Jobs', easy_apply: 'Easy Apply', dm: 'LinkedIn DMs', linkedin_feed: 'LinkedIn feed', x_home: 'X feed', himalayas: 'Himalayas', wwr: 'We Work Remotely', linkedin: 'LinkedIn', x: 'X', reddit: 'Reddit', social: 'Social'};
+            const rows = (state.data.runs || []).slice(0, 6).map(r => `<tr><td>${escapeHtml(timeAgo(r.at))}</td><td>${escapeHtml(names[r.source] || r.source)}</td>
+                <td><span class="status-pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span></td><td>${r.posts || 0}</td><td>${r.drafted || 0}</td></tr>`).join('');
+            const el = document.getElementById('overview-runs-body');
+            const html = rows || '<tr><td colspan="5" class="empty">No runs yet</td></tr>';
+            if (el.innerHTML !== html) el.innerHTML = html;
+        }
+
+        function updateSubCounts() {
+            const a = document.getElementById('cnt-sent'), b = document.getElementById('cnt-leads');
+            if (a) a.textContent = `(${(state.data.sent_recent || []).length})`;
+            if (b) b.textContent = `(${(state.data.leads_no_email || []).length})`;
+        }
+        function setSubTab(name, group) {
+            document.querySelectorAll(`.subtabs .btn[data-group="${group}"]`).forEach(b => b.classList.toggle('active', b.dataset.sub === name));
+            document.querySelectorAll(`[data-subpanel][data-group="${group}"]`).forEach(p => p.hidden = p.dataset.subpanel !== name);
+        }
+
+        // ---------- applications (app_tracker.py + Gmail) ----------
+        const APP_STATUS = {sent: 'No reply yet', auto_reply: 'Auto-reply', waiting: 'Waiting on them', viewed: 'Viewed', replied: 'Replied',
+            next_step: 'Next step', interviewing: 'Interviewing', offer: 'Offer', rejected: 'Rejected', bounced: 'Bounced', closed: 'Closed'};
+        const APP_CHANNEL = {email: 'Cold email', easy_apply: 'Easy Apply', dm: 'LinkedIn DM', portal: 'Portal / form'};
+        state.apps = {apps: [], updated: ''};
+        state.appSel = null;
+
+        async function loadApps() {
+            try { state.apps = await fetch('/api/applications').then(r => r.json()); } catch (e) { return; }
+            renderApps();
+        }
+
+        async function syncApps() {
+            const b = document.getElementById('apps-sync-btn');
+            b.disabled = true; b.textContent = 'Checking Gmail...';
+            await api('/api/applications/sync', {});
+            const t0 = Date.now();
+            const tick = async () => {
+                await loadApps();
+                if (state.apps.syncing && Date.now() - t0 < 300000) return setTimeout(tick, 4000);
+                b.disabled = false; b.textContent = 'Check Gmail now';
+                toast(state.apps.sync_error ? 'Gmail check failed: ' + state.apps.sync_error : 'Applications updated from Gmail', !state.apps.sync_error);
+            };
+            setTimeout(tick, 3000);
+        }
+
+        async function appUpdate(key, patch) {
+            await api('/api/applications/update', Object.assign({key}, patch));
+            await loadApps();
+        }
+
+        function renderApps() {
+            const apps = (state.apps.apps || []).slice().sort((a, b) => (b.last_event || b.date || '').localeCompare(a.last_event || a.date || ''));
+            const count = st => apps.filter(a => st.includes(a.status)).length;
+            const todo = apps.filter(a => a.needs_action && !a.done);
+            const k = [['Applications', apps.length, ''], ['Replies', count(['replied', 'next_step', 'interviewing', 'offer']), 'replied'],
+                       ['Next steps', count(['next_step', 'interviewing']), 'next_step'], ['Waiting / auto', count(['waiting', 'auto_reply', 'viewed']), 'waiting'],
+                       ['Rejected', count(['rejected']), 'rejected'], ['Bounced', count(['bounced']), 'bounced']];
+            const kh = k.map(([l, v, st]) => `<div class="kpi-tile clickable" onclick="document.getElementById('apps-status').value='${st}';renderApps()"><div class="kpi-label">${l}</div><div class="kpi-value">${v}</div></div>`).join('');
+            if (state.sig['apps-kpis'] !== kh) { state.sig['apps-kpis'] = kh; document.getElementById('apps-kpis').innerHTML = kh; }
+            const badge = document.getElementById('badge-apps'); if (badge) badge.textContent = todo.length ? todo.length : '';
+            document.getElementById('apps-updated').textContent = state.apps.syncing ? 'Checking Gmail...' : (state.apps.updated ? 'Gmail checked ' + timeAgo(state.apps.updated) : 'Not checked yet');
+            const th = todo.length ? todo.map(a => `<div class="todo-item"><div class="what"><strong>${escapeHtml(a.company)}</strong>, ${escapeHtml(a.role || '')}
+                    <small>${escapeHtml(a.action || '')} &middot; ${escapeHtml(timeAgo(a.last_event || a.date))}</small></div>
+                    <div class="row-inline" style="gap:8px"><button class="btn btn-secondary" data-k="${escapeHtml(a.key)}" onclick="openApp(this.dataset.k)">Open</button>
+                    <button class="btn btn-secondary" data-k="${escapeHtml(a.key)}" onclick="appUpdate(this.dataset.k, {done: true})">Mark done</button></div></div>`).join('')
+                : '<p class="hint">Nothing waiting on you. Replies, forms and assignments that need you show up here.</p>';
+            if (state.sig['apps-todo'] !== th) { state.sig['apps-todo'] = th; document.getElementById('apps-todo').innerHTML = th; }
+            const sel = document.getElementById('apps-status');
+            if (sel.options.length < 2) sel.innerHTML += Object.entries(APP_STATUS).map(([v, l]) => `<option value="${v}">${l}</option>`).join('');
+            const q = document.getElementById('apps-search').value.toLowerCase(), ch = document.getElementById('apps-channel').value, stf = sel.value;
+            const rows = apps.filter(a => (!ch || a.channel === ch) && (!stf || a.status === stf || (stf === 'waiting' && ['waiting', 'auto_reply', 'viewed'].includes(a.status))
+                    || (stf === 'replied' && ['replied', 'next_step', 'interviewing', 'offer'].includes(a.status)))
+                && (!q || `${a.company} ${a.role} ${a.notes} ${a.user_note || ''}`.toLowerCase().includes(q)));
+            document.getElementById('apps-count').textContent = `${rows.length} shown`;
+            const bh = rows.slice(0, 400).map(a => `<tr data-k="${escapeHtml(a.key)}" onclick="openApp(this.dataset.k)">
+                    <td>${escapeHtml(a.date)}</td><td>${escapeHtml(a.company)}</td><td>${escapeHtml((a.role || '').slice(0, 60))}</td>
+                    <td>${escapeHtml(APP_CHANNEL[a.channel] || a.channel)}</td>
+                    <td><span class="app-pill ${escapeHtml(a.status)}">${escapeHtml(APP_STATUS[a.status] || a.status)}</span>${a.needs_action && !a.done ? ' <span class="badge warn">to do</span>' : ''}</td>
+                    <td>${escapeHtml(a.last_event ? timeAgo(a.last_event) : '')}</td></tr>`).join('');
+            if (state.sig['apps-body'] !== bh) { state.sig['apps-body'] = bh; document.getElementById('apps-body').innerHTML = bh || '<tr><td colspan="6" class="hint">No applications match.</td></tr>'; }
+            if (state.appSel) openApp(state.appSel, true);
+        }
+
+        function openApp(key, keepScroll) {
+            const a = (state.apps.apps || []).find(x => x.key === key); if (!a) return;
+            state.appSel = key;
+            const link = a.url && !a.url.startsWith('mailto:') ? `<a href="${escapeHtml(a.url)}" target="_blank" rel="noopener">Open job / profile</a>` : (a.to ? `Emailed <strong>${escapeHtml(a.to)}</strong>` : '');
+            const post = (a.notes.match(/https?:\/\/\S+/) || [''])[0].replace(/[;,)]+$/, '');
+            const ev = (a.events || []).slice().reverse().map(e => `<div class="app-event"><span class="app-pill ${escapeHtml(e.kind)}">${escapeHtml(APP_STATUS[e.kind] || e.kind)}</span>
+                    <strong style="margin-left:8px">${escapeHtml(e.subject || '')}</strong><br><small>${escapeHtml(e.date)}${e.text ? ' &middot; ' + escapeHtml(e.text.slice(0, 280)) : ''}</small></div>`).join('')
+                || '<p class="hint">No reply in Gmail yet.</p>';
+            const opts = Object.entries(APP_STATUS).map(([v, l]) => `<option value="${v}" ${a.status === v ? 'selected' : ''}>${l}</option>`).join('');
+            const el = document.getElementById('apps-detail');
+            el.hidden = false;
+            el.innerHTML = `<div class="panel-head"><h2 class="panel-title">${escapeHtml(a.company)}</h2><button class="btn btn-secondary" onclick="document.getElementById('apps-detail').hidden=true;state.appSel=null">Close</button></div>
+                <p>${escapeHtml(a.role || '')} &middot; ${escapeHtml(APP_CHANNEL[a.channel] || a.channel)} &middot; applied ${escapeHtml(a.date)} &middot; ${escapeHtml(a.location || '')}</p>
+                <p>${link}${post ? ` &middot; <a href="${escapeHtml(post)}" target="_blank" rel="noopener">Original post</a>` : ''}</p>
+                <div class="row-inline" style="gap:10px;margin:10px 0 14px">
+                    <label class="hint" style="margin:0">Status</label>
+                    <select data-k="${escapeHtml(a.key)}" onchange="appUpdate(this.dataset.k, {status: this.value})" class="apps-status-edit">${opts}</select>
+                    ${a.auto_status ? `<span class="hint" style="margin:0">(auto: ${escapeHtml(APP_STATUS[a.auto_status] || a.auto_status)})</span>` : ''}
+                    ${a.needs_action && !a.done ? `<button class="btn btn-secondary" data-k="${escapeHtml(a.key)}" onclick="appUpdate(this.dataset.k, {done: true})">Mark done</button>` : ''}
+                </div>
+                <h3 class="panel-title" style="font-size:15px">What happened</h3>${ev}
+                <p class="hint">${escapeHtml(a.notes || '')}</p>`;
+            if (!keepScroll) el.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+
+        // ---------- pages ----------
+        const PAGES = ['overview', 'review', 'activity', 'apps', 'sent', 'settings', 'logs'];
+        function showPage(name) {
+            if (!PAGES.includes(name)) name = 'overview';
+            document.querySelectorAll('.page').forEach(p => p.hidden = p.dataset.page !== name);
+            document.querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', t.dataset.page === name ? 'true' : 'false'));
+            if (location.hash.slice(1) !== name) history.replaceState(null, '', '#' + name);
+            state.page = name;
+            window.scrollTo(0, 0);
+            if (name === 'apps') loadApps();
+            if (name === 'logs') { const v = document.getElementById('log-viewer'); if (v) v.scrollTop = v.scrollHeight; }
+        }
+        document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => showPage(t.dataset.page)));
+        window.addEventListener('hashchange', () => showPage(location.hash.slice(1)));
+        showPage(location.hash.slice(1) || 'overview');
+
+        // Update activity chart
+        function updateActivityChart() {
+            const chart = document.getElementById('activity-chart');
+            const daily = state.data.stats.daily_7d;
+            const maxVal = Math.max(...daily.map(d => Math.max(d.posts, d.drafted, d.sent)), 1);
+
+            chart.innerHTML = daily.map(d => {
+                const postsHeight = (d.posts / maxVal) * 160;
+                const draftedHeight = (d.drafted / maxVal) * 160;
+                const sentHeight = (d.sent / maxVal) * 160;
+                const dateLabel = d.date.slice(5); // MM-DD
+
+                return `
+                    <div class="chart-bar-group">
+                        <div class="chart-bars">
+                            <div class="chart-bar posts" style="height: ${postsHeight}px;" title="${d.posts} posts"></div>
+                            <div class="chart-bar drafted" style="height: ${draftedHeight}px;" title="${d.drafted} drafted"></div>
+                            <div class="chart-bar sent" style="height: ${sentHeight}px;" title="${d.sent} sent"></div>
+                        </div>
+                        <div class="chart-label">${escapeHtml(dateLabel)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Update source stats
+        function updateSourceStats() {
+            const tbody = document.getElementById('source-stats-body');
+            const sources = state.data.stats.per_source;
+
+            const __html = Object.entries(sources).map(([source, stats]) => `
+                <tr>
+                    <td><span class="source-badge ${escapeHtml(source)}">${escapeHtml(source.toUpperCase())}</span></td>
+                    <td>${stats.runs}</td>
+                    <td>${stats.posts}</td>
+                    <td>${stats.candidates}</td>
+                    <td>${stats.drafted}</td>
+                    <td>${stats.last_status ? `<span class="status-pill ${escapeHtml(stats.last_status)}">${escapeHtml(stats.last_status)}</span> ${escapeHtml(timeAgo(stats.last_at))}` : 'Never run'}</td>
+                </tr>
+            `).join('');
+            if (state.sig['source-stats-body'] !== __html) { state.sig['source-stats-body'] = __html; tbody.innerHTML = __html; }
+        }
+
+        // Update filter stats
+        function updateFilterStats() {
+            const tbody = document.getElementById('filter-stats-body');
+            const filters = state.data.stats.filters_7d;
+
+            const labels = {
+                recruiter: 'Recruiter or job board',
+                location: 'Wrong location',
+                senior: 'Too senior',
+                self_listing: "Freelancer's own post",
+                unpaid: 'Unpaid or intern',
+                no_email: 'No email anywhere',
+                finder_tried: 'Email looked up on company site',
+                finder_found: 'Email found on company site',
+                already_contacted: 'Already contacted',
+                seen_before: 'Already checked before',
+                candidates: 'Kept as candidate'
+            };
+
+            const __html = Object.entries(filters)
+                .sort((a, b) => b[1] - a[1])
+                .map(([key, count]) => `
+                    <tr>
+                        <td>${escapeHtml(labels[key] || key)}</td>
+                        <td>${count}</td>
+                    </tr>
+                `).join('');
+            if (state.sig['filter-stats-body'] !== __html) { state.sig['filter-stats-body'] = __html; tbody.innerHTML = __html; }
+        }
+
+        // Update runs
+        function updateRuns() {
+            const tbody = document.getElementById('runs-body');
+            const runs = state.data.runs;
+
+            const __html = runs.map(r => `
+                <tr>
+                    <td>${escapeHtml(r.at)}</td>
+                    <td><span class="source-badge ${escapeHtml(r.source)}">${escapeHtml(r.source.toUpperCase())}</span></td>
+                    <td><span class="status-pill ${escapeHtml(r.status)}">${escapeHtml(r.status)}</span>${r.error ? `<br><span style="color: var(--danger); font-size: 11px;">${escapeHtml(r.error)}</span>` : ''}</td>
+                    <td>${r.posts || 0}</td>
+                    <td>${r.candidates || 0}</td>
+                    <td>${r.drafted || 0}</td>
+                    <td>${r.auto_sent || 0}</td>
+                    <td>${r.seconds ? `${r.seconds}s` : '-'}</td>
+                </tr>
+            `).join('');
+            if (state.sig['runs-body'] !== __html) { state.sig['runs-body'] = __html; tbody.innerHTML = __html; }
+        }
+
+        // Update sent
+        function updateSent() {
+            const tbody = document.getElementById('sent-body');
+            const sent = state.data.sent_recent;
+
+            const __html = sent.map(s => `
+                <tr>
+                    <td>${escapeHtml(s.date)}</td>
+                    <td>${escapeHtml(s.company)}</td>
+                    <td>${escapeHtml(s.role)}</td>
+                    <td>${escapeHtml(s.location)}</td>
+                    <td>${escapeHtml(s.to)}</td>
+                    <td><span class="status-pill ${escapeHtml((s.status || '').toLowerCase())}">${escapeHtml(s.status)}</span></td>
+                </tr>
+            `).join('');
+            if (state.sig['sent-body'] !== __html) { state.sig['sent-body'] = __html; tbody.innerHTML = __html; }
+        }
+
+        // Update leads
+        function updateLeads() {
+            const tbody = document.getElementById('leads-body');
+            const leads = state.data.leads_no_email;
+
+            const __html = leads.map(l => `
+                <tr>
+                    <td><span class="source-badge ${escapeHtml(l.source)}">${escapeHtml(l.source.toUpperCase())}</span></td>
+                    <td>${escapeHtml(l.author)}</td>
+                    <td>${escapeHtml((l.text || '').slice(0, 100))}${(l.text || '').length > 100 ? '...' : ''}</td>
+                    <td><a href="${escapeHtml(l.url)}" target="_blank" style="color: var(--accent);">View</a></td>
+                </tr>
+            `).join('');
+            if (state.sig['leads-body'] !== __html) { state.sig['leads-body'] = __html; tbody.innerHTML = __html; }
+        }
+
+        // Update log
+        function updateLog() {
+            const viewer = document.getElementById('log-viewer');
+            const filter = document.getElementById('log-filter').value.toLowerCase();
+            const lines = state.data.log_tail;
+
+            const filtered = filter ? lines.filter(l => l.toLowerCase().includes(filter)) : lines;
+
+            viewer.innerHTML = filtered.map(l =>
+                `<div class="log-line">${escapeHtml(l)}</div>`
+            ).join('');
+
+            if (document.getElementById('log-autoscroll').checked) {
+                viewer.scrollTop = viewer.scrollHeight;
+            }
+        }
+
+        // Load more logs
+        async function loadMoreLogs() {
+            state.logLines += 300;
+            try {
+                const response = await fetch(`/api/log?lines=${state.logLines}`);
+                const data = await response.json();
+                state.data.log_tail = data.lines;
+                updateLog();
+            } catch (error) {
+                console.error('Failed to load more logs:', error);
+            }
+        }
+
+        // ---------- actions (real API calls) ----------
+        function toast(msg, ok = true) {
+            let t = document.getElementById('toast');
+            if (!t) {
+                t = document.createElement('div');
+                t.id = 'toast';
+                t.setAttribute('role', 'status');
+                t.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:9999;max-width:420px;padding:12px 16px;border-radius:10px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);transition:opacity .3s';
+                document.body.appendChild(t);
+            }
+            t.textContent = msg;
+            t.style.background = ok ? '#123524' : '#3d1518';
+            t.style.color = ok ? '#7ee2a8' : '#ff9a9a';
+            t.style.border = '1px solid ' + (ok ? '#1f6b43' : '#7a2a2f');
+            t.style.opacity = '1';
+            clearTimeout(t._h);
+            t._h = setTimeout(() => t.style.opacity = '0', 5000);
+        }
+
+        async function api(path, body) {
+            const r = await fetch(path, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body || {})});
+            let data = {};
+            try { data = await r.json(); } catch (e) {}
+            if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+            return data;
+        }
+
+        async function withBusy(key, fn) {
+            state.busy.add(key);
+            renderAll();
+            try { return await fn(); }
+            finally { state.busy.delete(key); state.sig = {}; await fetchStatus(); }
+        }
+
+        async function toggleJob(key, enabled) {
+            await withBusy('job:' + key, async () => {
+                try {
+                    await api(`/api/toggle?job=${encodeURIComponent(key)}`, {enabled});
+                    toast(enabled ? 'Turned on. It starts a run right away, then repeats on its interval.' : 'Turned off. Any run in progress was stopped.');
+                } catch (e) { toast('Could not change the job: ' + e.message, false); }
+            });
+        }
+
+        async function runJobNow(key) {
+            await withBusy('job:' + key, async () => {
+                try {
+                    const r = await api(`/api/run-now?job=${encodeURIComponent(key)}`);
+                    toast(r.started ? 'Started. Results show up here in a few minutes.' : 'Already running, nothing started.', r.started);
+                } catch (e) { toast('Could not start: ' + e.message, false); }
+            });
+        }
+
+        async function setJobInterval(key, seconds) {
+            await withBusy('job:' + key, async () => {
+                try {
+                    const r = await api(`/api/interval?job=${encodeURIComponent(key)}`, {seconds});
+                    toast('Now runs every ' + (r.seconds % 3600 === 0 ? (r.seconds / 3600) + ' h' : (r.seconds / 60) + ' min') + ' while on.');
+                } catch (e) { toast('Could not change the interval: ' + e.message, false); }
+            });
+        }
+
+        function markSettingsDirty() {
+            state.settingsDirty = true;
+            const el = document.getElementById('save-status');
+            if (el) { el.className = 'save-status'; el.textContent = 'Unsaved changes'; }
+        }
+
+        function toggleLocation(key) {
+            const chip = document.querySelector(`.chip[data-location="${key}"]`);
+            chip.classList.toggle('selected');
+            markSettingsDirty();
+        }
+
+        function applyLocationPreset(preset) {
+            const chips = document.querySelectorAll('#location-chips .chip');
+            const anyToggle = document.getElementById('any-location-toggle');
+            chips.forEach(chip => chip.classList.remove('selected'));
+            anyToggle.checked = false;
+            const home = (state.data && state.data.profile && state.data.profile.home) || '';
+            const pick = {remote: ['remote'], 'remote-home': home ? ['remote', home] : ['remote'], any: []}[preset] || [];
+            pick.forEach(k => { const c = document.querySelector(`.chip[data-location="${k}"]`); if (c) c.classList.add('selected'); });
+            if (preset === 'any') anyToggle.checked = true;
+            markSettingsDirty();
+        }
+
+        function pickApplyAs(key) {
+            document.querySelectorAll('#applyas-chips .chip').forEach(c => c.classList.toggle('selected', c.dataset.applyas === key));
+            markSettingsDirty();
+        }
+
+        function toggleRole(key) {
+            const chip = document.querySelector(`.chip[data-role="${key}"]`);
+            if (chip) chip.classList.toggle('selected');
+            markSettingsDirty();
+        }
+
+        function setAllRoles(on) {
+            document.querySelectorAll('#role-chips .chip').forEach(c => c.classList.toggle('selected', on));
+            markSettingsDirty();
+        }
+
+        function toggleSource(source) {
+            const chip = document.querySelector(`.chip[data-source="${source}"]`);
+            chip.classList.toggle('selected');
+            markSettingsDirty();
+        }
+
+        async function saveSettings() {
+            const locations = Array.from(document.querySelectorAll('#location-chips .chip.selected')).map(chip => chip.dataset.location);
+            const anyLocation = document.getElementById('any-location-toggle').checked;
+            if (!locations.length && !anyLocation) { toast('Pick at least one location, or turn on Any location.', false); return; }
+            const sources = {};
+            ['hn', 'linkedin_jobs', 'linkedin_feed', 'x_home', 'himalayas', 'wwr', 'linkedin', 'x', 'reddit'].forEach(src => {
+                const c = document.querySelector(`.chip[data-source="${src}"]`);
+                sources[src] = !!(c && c.classList.contains('selected'));
+            });
+            const cap = parseInt(document.getElementById('daily-cap-input').value, 10);
+            const roles = Array.from(document.querySelectorAll('#role-chips .chip.selected')).map(c => c.dataset.role);
+            if (!roles.length) { toast('Pick at least one role.', false); return; }
+            const applyAsChip = document.querySelector('#applyas-chips .chip.selected');
+            const eaCap = parseInt(document.getElementById('ea-cap-input').value, 10);
+            const settings = {
+                locations, any_location: anyLocation,
+                auto_send: document.getElementById('auto-send-toggle').checked,
+                daily_send_cap: isNaN(cap) ? 8 : Math.max(0, Math.min(80, cap)),
+                apply_as: applyAsChip ? applyAsChip.dataset.applyas : 'both',
+                roles,
+                easy_apply: document.getElementById('easy-apply-toggle').checked,
+                easy_apply_daily_cap: isNaN(eaCap) ? 50 : Math.max(0, Math.min(100, eaCap)),
+                dm_enabled: document.getElementById('dm-toggle').checked,
+                dm_daily_cap: Math.max(0, Math.min(25, parseInt(document.getElementById('dm-cap-input').value, 10) || 10)),
+                dm_followup: document.getElementById('dm-followup-toggle').checked,
+                dm_x_enabled: document.getElementById('dm-x-toggle').checked,
+                dm_x_daily_cap: Math.max(0, Math.min(15, parseInt(document.getElementById('dm-x-cap-input').value, 10) || 0)),
+                sources
+            };
+            const statusEl = document.getElementById('save-status');
+            try {
+                const r = await api('/api/settings', settings);
+                state.settingsDirty = false;
+                statusEl.className = 'save-status success';
+                statusEl.textContent = 'Saved';
+                toast('Saved. Now going after: ' + r.settings_text + (r.settings.auto_send ? '. Auto-send is ON.' : '. Auto-send is off.'));
+                setTimeout(() => { if (!state.settingsDirty) statusEl.textContent = ''; }, 3000);
+                await fetchStatus();
+            } catch (e) {
+                statusEl.className = 'save-status error';
+                statusEl.textContent = 'Failed';
+                toast('Could not save: ' + e.message, false);
+            }
+        }
+
+        function setDraftFilter(filter) {
+            state.draftFilter = filter;
+            document.querySelectorAll('.draft-filters .btn').forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filter));
+            updateDrafts();
+        }
+
+        function toggleExcerpt(el, id) {
+            if (state.openExcerpts.has(id)) state.openExcerpts.delete(id); else state.openExcerpts.add(id);
+            updateDrafts();
+        }
+
+        async function checkDraft(id) {
+            await withBusy(id, async () => {
+                try {
+                    const r = await api('/api/draft/lint', {id});
+                    state.lintResults[id] = r.output || '(no output)';
+                } catch (e) { state.lintResults[id] = 'Check failed: ' + e.message; }
+            });
+        }
+
+        function sendDraft(id) {
+            const d = draftById(id);
+            if (!d) return;
+            state.pendingAction = {action: 'send', id};
+            document.getElementById('modal-title').textContent = 'Send this email?';
+            document.getElementById('modal-body').innerHTML = `
+                <p>This emails from your Gmail (${escapeHtml((state.data && state.data.profile && state.data.profile.email) || 'profile.json email')}) with your resume attached. It runs the same checks first and stops if any fail.</p>
+                <p><strong>To:</strong> ${escapeHtml(d.to)}</p>
+                <p><strong>Company:</strong> ${escapeHtml(d.company)}</p>
+                <p><strong>Subject:</strong> ${escapeHtml(d.subject)}</p>`;
+            document.getElementById('confirm-modal').classList.add('show');
+        }
+
+        async function rejectDraft(id) {
+            await withBusy(id, async () => {
+                try { await api('/api/draft/reject', {id}); toast('Rejected. It will not be sent.'); }
+                catch (e) { toast('Could not reject: ' + e.message, false); }
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('confirm-modal').classList.remove('show');
+            state.pendingAction = null;
+        }
+
+        async function confirmModalAction() {
+            const act = state.pendingAction;
+            closeModal();
+            if (!act) return;
+            if (act.action === 'send') {
+                await withBusy(act.id, async () => {
+                    try {
+                        const r = await api('/api/draft/send', {id: act.id});
+                        const ok = r.status === 'sent';
+                        toast((ok ? 'Sent. ' : 'Not sent (' + r.status + '). ') + (r.message || ''), ok);
+                    } catch (e) { toast('Send failed: ' + e.message, false); }
+                });
+            } else if (act.action === 'auto-send-on') {
+                document.getElementById('auto-send-toggle').checked = true;
+                markSettingsDirty();
+                await saveSettings();
+            }
+        }
+
+        // Auto-send toggle listener
+        document.getElementById('auto-send-toggle').addEventListener('change', function(e) {
+            if (e.target.checked) {
+                state.pendingAction = { action: 'auto-send-on' };
+                document.getElementById('modal-title').textContent = 'Enable Auto-Send';
+                document.getElementById('modal-body').innerHTML = `
+                    <p><strong>Warning:</strong> Drafts passing every check will be emailed from your Gmail without a click, up to the daily cap.</p>
+                    <p>Auto-sent emails will be logged. You can turn this off anytime.</p>
+                `;
+                document.getElementById('confirm-modal').classList.add('show');
+                e.target.checked = false; // Revert until confirmed
+            } else {
+                markSettingsDirty();
+            }
+        });
+        document.getElementById('any-location-toggle').addEventListener('change', markSettingsDirty);
+        document.getElementById('daily-cap-input').addEventListener('input', markSettingsDirty);
+        document.getElementById('easy-apply-toggle').addEventListener('change', markSettingsDirty);
+        document.getElementById('ea-cap-input').addEventListener('input', markSettingsDirty);
+        document.getElementById('dm-toggle').addEventListener('change', markSettingsDirty);
+        document.getElementById('dm-cap-input').addEventListener('input', markSettingsDirty);
+        document.getElementById('dm-followup-toggle').addEventListener('change', markSettingsDirty);
+        document.getElementById('dm-x-toggle').addEventListener('change', markSettingsDirty);
+        document.getElementById('dm-x-cap-input').addEventListener('input', markSettingsDirty);
+
+        // Log filter
+        document.getElementById('log-filter').addEventListener('input', updateLog);
+
+        // Poll status
+        setInterval(fetchStatus, 5000);
+        loadApps(); setInterval(() => { if (state.page === "apps" || !state.apps.updated) loadApps(); }, 60000);
+
+        // Initial fetch
+        fetchStatus();
+    </script>
+</body>
+</html>

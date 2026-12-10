@@ -1,0 +1,15 @@
+name: Bug
+description: Something broke
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: Include the lines from data/local-run.log. Remove emails, names and anything personal.
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: macOS / Python / Node versions

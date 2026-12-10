@@ -1,0 +1,3 @@
+# Only the browser jobs (LinkedIn, X, Reddit, Easy Apply, DMs) need this. The job boards, Gmail tools and the
+# dashboard run on the Python standard library.
+mcp>=1.20

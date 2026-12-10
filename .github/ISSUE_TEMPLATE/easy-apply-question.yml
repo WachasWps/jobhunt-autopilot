@@ -1,0 +1,15 @@
+name: Easy Apply question with no rule
+description: A form question that made Easy Apply discard applications
+labels: [easy-apply]
+body:
+  - type: textarea
+    id: q
+    attributes:
+      label: Question text and options
+      description: From autopilot/state/easy_apply_unknown.json (label, kind, options)
+    validations:
+      required: true
+  - type: input
+    id: answer
+    attributes:
+      label: How should it be answered, and from which profile.json field?

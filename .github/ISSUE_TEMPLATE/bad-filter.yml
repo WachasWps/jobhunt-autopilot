@@ -1,0 +1,23 @@
+name: A job post was filtered wrong
+description: A post got through that should not have (or the other way round)
+labels: [filters]
+body:
+  - type: textarea
+    id: post
+    attributes:
+      label: The post text
+      description: Paste the job post (remove anything personal). It becomes a --selftest case.
+    validations:
+      required: true
+  - type: dropdown
+    id: want
+    attributes:
+      label: What should have happened
+      options: [should be rejected, should be accepted]
+    validations:
+      required: true
+  - type: input
+    id: why
+    attributes:
+      label: Why
+      placeholder: "US-only remote / 5+ years / staffing agency / ..."
